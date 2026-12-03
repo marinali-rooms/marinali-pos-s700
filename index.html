@@ -104,6 +104,7 @@
         };
       }, [mode]);
 
+      // GESTIONE RISVEGLIO
       useEffect(() => {
         const handleWakeUp = () => {
           loadPrices();
@@ -128,6 +129,30 @@
           document.removeEventListener('visibilitychange', onVisibility);
         };
       }, []);
+
+      // GESTIONE AUTO-RESET (ERRORE E ABBANDONO)
+      useEffect(() => {
+        let timer;
+
+        // Se c'è un errore, dopo 8 secondi torna al menu principale da solo
+        if (paymentStatus === 'error') {
+          timer = setTimeout(() => {
+            setPaymentStatus('idle');
+            setSelectedSuite(null);
+            setErrorMessage('');
+          }, 8000);
+        } 
+        // Se il cliente lascia il POS acceso per 45 secondi senza fare nulla, annulla
+        else if (paymentStatus === 'processing') {
+          timer = setTimeout(() => {
+            cancelReaderAction(); // Spegne il POS e torna al menu
+          }, 45000);
+        }
+
+        return () => {
+          if (timer) clearTimeout(timer);
+        };
+      }, [paymentStatus]);
 
       const updateSuite = async (suite, priceVal, daysVal = null) => {
         const now = Date.now();
@@ -301,7 +326,6 @@
                         className: 'kiosk-btn w-full py-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-lg shadow-lg shadow-amber-500/20 transition-colors'
                       }, 'PAY NOW')
                     ),
-                    // Freccia destra che indica il POS
                     h('div', { className: 'flex justify-end pt-2 pr-2' },
                       h('div', { className: 'text-6xl text-amber-500 animate-arrow' }, '➡')
                     )
@@ -317,20 +341,21 @@
           ),
 
           /* --- PROCESSING --- */
-          paymentStatus === 'processing' && h('div', { className: 'flex-1 flex flex-col items-center justify-center text-center bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-10 space-y-8 max-w-lg mx-auto w-full shadow-2xl overflow-hidden' },
+          paymentStatus === 'processing' && h('div', { className: 'flex-1 flex flex-col items-center justify-center text-center bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-8 space-y-6 max-w-lg mx-auto w-full shadow-2xl overflow-hidden' },
             
             // FREECCIA GIGANTE E ANIMATA
             h('div', { className: 'flex items-center justify-center w-full' },
-              h('div', { className: 'text-[10rem] leading-none text-amber-400 animate-arrow' }, '➡')
+              h('div', { className: 'text-[8rem] leading-none text-amber-400 animate-arrow' }, '➡')
             ),
 
-            // Spinner di caricamento spostato in basso
-            h('div', { className: 'inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-600 border-t-amber-400' }),
+            // Spinner di caricamento
+            h('div', { className: 'inline-block animate-spin rounded-full h-10 w-10 border-4 border-slate-600 border-t-amber-400' }),
             
+            // BOTTONE ANNULLA BEN VISIBILE
             h('button', {
               onClick: cancelReaderAction,
-              className: 'text-sm text-slate-500 hover:text-rose-400 underline transition-colors pt-4'
-            }, 'Annulla transazione')
+              className: 'kiosk-btn w-full py-5 mt-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 border border-rose-500/30 rounded-2xl text-xl font-bold transition-all shadow-lg'
+            }, 'ANNULLA PAGAMENTO')
           ),
 
           /* --- SUCCESS --- */
