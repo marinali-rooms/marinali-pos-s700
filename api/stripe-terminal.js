@@ -54,7 +54,7 @@ export default async function handler(req, res) {
 
     // 4. Polling con Timeout a 60 secondi (12 tentativi da 5 secondi)
     let attempts = 0;
-    const maxAttempts = 12;
+    const maxAttempts = 8;
 
     while (attempts < maxAttempts) {
       await new Promise((resolve) => setTimeout(resolve, 5000));
