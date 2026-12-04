@@ -256,106 +256,107 @@
         return `Scade tra ${hours}h`;
       };
 
-      return h('div', { className: 'app-screen flex flex-col p-6 max-w-2xl mx-auto w-full' },
+      return h('div', { className: 'app-screen flex flex-col p-4 sm:p-6 max-w-2xl mx-auto w-full' },
 
         /* ---------- HEADER ---------- */
-        h('header', { className: 'flex justify-between items-center border-b border-slate-800/80 pb-4 flex-shrink-0' },
+        h('header', { className: 'flex justify-between items-start sm:items-center border-b border-slate-800/80 pb-4 flex-shrink-0 relative z-10' },
           h('div', null,
-            h('h1', { className: 'text-2xl font-bold tracking-widest uppercase text-amber-400' }, 'Marinali Rooms'),
-            h('p', { className: 'text-xs text-slate-400 tracking-wider mt-1' }, 'Historic Center • Bassano del Grappa')
+            h('h1', { className: 'text-xl sm:text-2xl font-bold tracking-widest uppercase text-amber-400' }, 'Marinali Rooms'),
+            h('p', { className: 'text-[10px] sm:text-xs text-slate-400 tracking-wider mt-1' }, 'Historic Center • Bassano del Grappa')
           ),
           mode === 'kiosk'
             ? h('button', {
                 onClick: () => setShowPinModal(true),
-                className: 'text-sm bg-slate-800/50 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg border border-slate-700/50 transition-colors kiosk-btn'
+                className: 'text-xs sm:text-sm bg-slate-800/50 hover:bg-slate-700 text-slate-300 px-3 sm:px-4 py-2 rounded-lg border border-slate-700/50 transition-colors kiosk-btn mt-1 sm:mt-0'
               }, 'Gestore')
             : h('button', {
                 onClick: () => setMode('kiosk'),
-                className: 'text-sm bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 px-4 py-2 rounded-lg border border-amber-500/30 font-medium transition-colors kiosk-btn'
+                className: 'text-xs sm:text-sm bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 px-3 sm:px-4 py-2 rounded-lg border border-amber-500/30 font-medium transition-colors kiosk-btn mt-1 sm:mt-0'
               }, 'Exit Admin')
         ),
 
         /* ---------- KIOSK VIEW ---------- */
-        mode === 'kiosk' && h('main', { className: 'flex-1 flex flex-col py-6 min-h-0' },
+        mode === 'kiosk' && h('main', { className: 'flex-1 flex flex-col py-4 sm:py-6 min-h-0' },
 
-          paymentStatus === 'idle' && h('div', { className: 'flex-1 flex flex-col justify-center min-h-0' },
-            h('div', { className: 'text-center mb-10 flex-shrink-0' },
+          paymentStatus === 'idle' && h('div', { className: 'flex-1 flex flex-col justify-start sm:justify-center min-h-0 pt-4' },
+            
+            // Titolo Welcome (Nascosto su smartphone per evitare sovrapposizioni)
+            h('div', { className: 'hidden sm:block text-center mb-8 flex-shrink-0' },
               h('h2', { className: 'text-4xl font-light text-slate-100 tracking-wide' }, 'Welcome'),
               h('p', { className: 'text-lg text-slate-400 mt-2' }, 'Select your suite to complete payment')
             ),
             
-            h('div', { className: 'flex flex-col gap-5 w-full max-w-xl mx-auto' },
+            // Bottoni Suite
+            h('div', { className: 'flex flex-col gap-4 sm:gap-5 w-full max-w-xl mx-auto' },
               Object.keys(prices).map(suite =>
                 h('button', {
                   key: suite,
                   onClick: () => { setSelectedSuite(suite); setPaymentStatus('confirm'); },
-                  className: 'kiosk-btn w-full px-8 py-8 rounded-2xl bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700/60 transition-all flex justify-between items-center shadow-lg backdrop-blur-sm'
+                  // Bordo e sfondo più marcati, testo più grande
+                  className: 'kiosk-btn w-full px-6 sm:px-8 py-6 sm:py-8 rounded-2xl bg-slate-800 border-2 border-slate-600/80 hover:bg-slate-700 hover:border-slate-500 transition-all flex justify-between items-center shadow-xl'
                 },
                   h('div', { className: 'text-left' },
-                    h('span', { className: 'text-2xl sm:text-3xl font-medium text-slate-100 block tracking-wide' }, suite),
-                    prices[suite]?.expiresAt && h('span', { className: 'text-sm text-amber-400/80 block mt-1' }, formatExpiry(prices[suite].expiresAt))
+                    h('span', { className: 'text-3xl sm:text-4xl font-semibold text-white block tracking-wide drop-shadow-md' }, suite),
+                    prices[suite]?.expiresAt && h('span', { className: 'text-sm sm:text-base text-amber-400/90 block mt-1 font-medium' }, formatExpiry(prices[suite].expiresAt))
                   ),
-                  h('span', { className: 'text-4xl text-slate-500 font-light' }, '›')
+                  h('span', { className: 'text-4xl sm:text-5xl text-slate-400 font-light' }, '›')
                 )
               )
             )
           ),
 
           /* --- CONFIRM --- */
-          paymentStatus === 'confirm' && h('div', { className: 'flex-1 flex items-center justify-center' },
-            h('div', { className: 'w-full max-w-lg bg-slate-800/80 backdrop-blur-md border border-slate-700/60 rounded-3xl p-8 text-center space-y-6 shadow-2xl' },
+          paymentStatus === 'confirm' && h('div', { className: 'flex-1 flex items-center justify-center pt-4 sm:pt-0' },
+            h('div', { className: 'w-full max-w-lg bg-slate-800/90 backdrop-blur-md border border-slate-600 rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-2xl' },
               h('div', null,
-                h('span', { className: 'text-sm font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-4 py-1.5 rounded-full border border-amber-400/20' }, 'Selected Suite'),
-                h('h2', { className: 'text-4xl font-light text-slate-100 mt-5' }, selectedSuite)
+                h('span', { className: 'text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-4 py-1.5 rounded-full border border-amber-400/20' }, 'Selected Suite'),
+                h('h2', { className: 'text-3xl sm:text-4xl font-light text-slate-100 mt-4 sm:mt-5' }, selectedSuite)
               ),
-              h('div', { className: 'py-6 border-y border-slate-700/60' },
-                h('p', { className: 'text-sm text-slate-400 uppercase tracking-widest' }, 'Total Amount'),
-                h('p', { className: 'text-6xl font-extrabold text-amber-400 mt-2' }, `€ ${getSuitePrice(selectedSuite).toFixed(2)}`)
+              h('div', { className: 'py-5 sm:py-6 border-y border-slate-700/80' },
+                h('p', { className: 'text-xs sm:text-sm text-slate-400 uppercase tracking-widest' }, 'Total Amount'),
+                h('p', { className: 'text-5xl sm:text-6xl font-extrabold text-amber-400 mt-2' }, `€ ${getSuitePrice(selectedSuite).toFixed(2)}`)
               ),
               getSuitePrice(selectedSuite) > 0
                 ? h('div', { className: 'space-y-4' },
-                    h('div', { className: 'grid grid-cols-2 gap-4' },
+                    h('div', { className: 'grid grid-cols-2 gap-3 sm:gap-4' },
                       h('button', {
                         onClick: () => { setPaymentStatus('idle'); setSelectedSuite(null); },
-                        className: 'kiosk-btn w-full py-5 rounded-2xl bg-transparent border border-slate-600 hover:bg-slate-700/50 text-slate-300 font-medium text-lg transition-colors'
+                        className: 'kiosk-btn w-full py-4 sm:py-5 rounded-2xl bg-transparent border border-slate-500 hover:bg-slate-700/50 text-slate-300 font-medium text-base sm:text-lg transition-colors'
                       }, 'CANCEL'),
                       h('button', {
                         onClick: () => executeStripePayment(selectedSuite, getSuitePrice(selectedSuite)),
-                        className: 'kiosk-btn w-full py-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-lg shadow-lg shadow-amber-500/20 transition-colors'
+                        className: 'kiosk-btn w-full py-4 sm:py-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-base sm:text-lg shadow-lg shadow-amber-500/20 transition-colors'
                       }, 'PAY NOW')
                     ),
                     h('div', { className: 'flex justify-end pt-2 pr-2' },
-                      h('div', { className: 'text-6xl text-amber-500 animate-arrow' }, '➡')
+                      h('div', { className: 'text-5xl sm:text-6xl text-amber-500 animate-arrow' }, '➡')
                     )
                   )
                 : h('div', { className: 'space-y-5' },
-                    h('p', { className: 'text-lg text-slate-400' }, 'No balance pending for this suite.'),
+                    h('p', { className: 'text-base sm:text-lg text-slate-400' }, 'No balance pending for this suite.'),
                     h('button', {
                       onClick: () => { setPaymentStatus('idle'); setSelectedSuite(null); },
-                      className: 'kiosk-btn w-full py-5 rounded-2xl bg-slate-700/80 hover:bg-slate-700 text-slate-200 font-medium text-lg transition-colors'
+                      className: 'kiosk-btn w-full py-4 sm:py-5 rounded-2xl bg-slate-700/80 hover:bg-slate-700 text-slate-200 font-medium text-base sm:text-lg transition-colors'
                     }, 'BACK TO SUITES')
                   )
             )
           ),
 
           /* --- PROCESSING --- */
-          paymentStatus === 'processing' && h('div', { className: 'flex-1 flex flex-col items-center justify-center text-center bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-8 space-y-6 max-w-lg mx-auto w-full shadow-2xl overflow-hidden' },
+          paymentStatus === 'processing' && h('div', { className: 'flex-1 flex flex-col items-center justify-center text-center bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-6 sm:p-8 space-y-6 max-w-lg mx-auto w-full shadow-2xl overflow-hidden mt-4 sm:mt-0' },
             
-            // FREECCIA GIGANTE E ANIMATA
             h('div', { className: 'flex items-center justify-center w-full' },
-              h('div', { className: 'text-[8rem] leading-none text-amber-400 animate-arrow' }, '➡')
+              h('div', { className: 'text-[6rem] sm:text-[8rem] leading-none text-amber-400 animate-arrow' }, '➡')
             ),
 
-            // Spinner di caricamento
             h('div', { className: 'inline-block animate-spin rounded-full h-10 w-10 border-4 border-slate-600 border-t-amber-400' }),
             
-            // BOTTONE ANNULLA SEMPLICE E SICURO (Simbolo + Testo)
             h('button', {
               onClick: cancelReaderAction,
-              className: 'kiosk-btn w-full py-5 mt-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 border border-rose-500/40 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3'
+              className: 'kiosk-btn w-full py-4 sm:py-5 mt-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 border border-rose-500/40 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-3'
             }, 
-              h('span', { className: 'text-3xl font-black' }, '✕'),
-              h('span', { className: 'text-2xl font-bold tracking-wider' }, 'CANCEL')
+              h('span', { className: 'text-2xl sm:text-3xl font-black' }, '✕'),
+              h('span', { className: 'text-xl sm:text-2xl font-bold tracking-wider' }, 'CANCEL')
             )
           )
         ),
@@ -372,8 +373,8 @@
               const hasPrice = prices[suite]?.price !== '' && prices[suite]?.price !== null;
 
               return h('div', { key: suite, className: 'bg-slate-800/60 p-4 rounded-2xl border border-slate-700/60 space-y-3' },
-                h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('span', { className: 'font-semibold text-slate-100 text-xl' }, suite),
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                  h('span', { className: 'font-semibold text-slate-100 text-lg sm:text-xl' }, suite),
                   h('div', { className: 'flex items-center gap-2' },
                     h('span', { className: 'text-slate-400 text-lg font-bold' }, '€'),
                     h('input', {
@@ -382,7 +383,7 @@
                       placeholder: '0.00',
                       value: prices[suite]?.price ?? '',
                       onChange: (e) => updateSuite(suite, e.target.value),
-                      className: 'w-32 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-right font-mono text-amber-400 font-bold text-lg focus:outline-none focus:border-amber-400 placeholder-slate-600 transition-colors'
+                      className: 'w-28 sm:w-32 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-right font-mono text-amber-400 font-bold text-lg focus:outline-none focus:border-amber-400 placeholder-slate-600 transition-colors'
                     }),
                     h('button', {
                       onClick: () => updateSuite(suite, ''),
@@ -467,7 +468,7 @@
         ),
 
         /* ---------- FOOTER ---------- */
-        h('footer', { className: 'text-center text-xs text-slate-600/80 border-t border-slate-800/60 pt-4 flex-shrink-0 tracking-wider' },
+        h('footer', { className: 'text-center text-[10px] sm:text-xs text-slate-600/80 border-t border-slate-800/60 pt-4 flex-shrink-0 tracking-wider' },
           'MARINALI ROOMS • SECURE PAYMENT SYSTEM'
         )
       );
